@@ -49,7 +49,7 @@
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
 
-      <a class="btn-getstarted" href="{{ route ("formpengunjung") }}">Daftar Kunjungan</a>
+      <a class="btn-getstarted" href="{{ route ("auth.login") }}">Login Kunjungan</a>
 
     </div>
   </header>
@@ -65,7 +65,7 @@
             <h1>Selamat Datang di Sistem Informasi Kunjungan Lapas Kelas III Labuha</h1>
             <p>Daftar Kunjungan Lapas Kini Lebih Mudah & Cepat</p>
             <div class="d-flex">
-              <a href="{{ route ("formpengunjung") }}" class="btn-get-started">Daftar Kunjungan</a>
+              <a href="{{ route ("auth.login") }}" class="btn-get-started">Login Kunjungan</a>
              
             </div>
           </div>

@@ -14,6 +14,11 @@ use App\Http\Controllers\Admin\JadwalKunjunganController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\PetugasNapiController;
 use App\Http\Controllers\Petugas\PetugasKunjunganController;
+use App\Http\Controllers\Petugas\PetugasPengunjungController;
+
+use App\Http\Controllers\Pengunjung\DashboardController as PengunjungDashboardController;
+use App\Http\Controllers\Pengunjung\KunjunganController as PengunjungKunjunganController;
+use App\Http\Controllers\Pengunjung\ProfilController as PengunjungProfilController;
 
 // =======================
 // Halaman Utama (public)
@@ -35,7 +40,7 @@ Route::post('/cek-status', [UtamaController::class, 'prosesCekStatus'])
 // =======================
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('auth.login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
 });
 
 // =======================
@@ -46,12 +51,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', function () {
-        return auth()->user()->isAdmin()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('petugas.dashboard');
+        $user = auth()->user();
+
+        return redirect()->route(match (true) {
+            $user->isAdmin()      => 'admin.dashboard',
+            $user->isPengunjung() => 'pengunjung.dashboard',
+            default               => 'petugas.dashboard',
+        });
     })->name('dashboard');
 
-    // Foto KTP (private) - bisa dilihat admin & petugas
+    // Foto KTP kunjungan (private) - admin & petugas semua, pengunjung hanya miliknya
     Route::get('/kunjungan/{id}/ktp', KtpController::class)->name('kunjungan.ktp');
 });
 
@@ -106,4 +115,35 @@ Route::middleware(['auth', 'role:petugas'])->group(function () {
         Route::patch('/{id}/masuk', [PetugasKunjunganController::class, 'checkIn'])->name('masuk');
         Route::patch('/{id}/keluar', [PetugasKunjunganController::class, 'checkOut'])->name('keluar');
     });
+
+    // Akun pengunjung (dibuat oleh petugas)  -- '/tambah' harus SEBELUM '/{id}'
+    Route::prefix('petugas/pengunjung')->name('petugas.pengunjung.')->group(function () {
+        Route::get('/', [PetugasPengunjungController::class, 'index'])->name('index');
+        Route::get('/tambah', [PetugasPengunjungController::class, 'create'])->name('create');
+        Route::post('/', [PetugasPengunjungController::class, 'store'])->name('store');
+        Route::get('/{id}', [PetugasPengunjungController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [PetugasPengunjungController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [PetugasPengunjungController::class, 'update'])->name('update');
+        Route::patch('/{id}/reset-password', [PetugasPengunjungController::class, 'resetPassword'])->name('reset');
+        Route::get('/{id}/ktp', [PetugasPengunjungController::class, 'ktp'])->name('ktp');
+        Route::delete('/{id}', [PetugasPengunjungController::class, 'destroy'])->name('destroy');
+    });
+});
+
+// =======================
+// Pengunjung (akun dibuat petugas)
+// =======================
+Route::middleware(['auth', 'role:pengunjung'])->prefix('pengunjung')->name('pengunjung.')->group(function () {
+
+    Route::get('/dashboard', [PengunjungDashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('kunjungan')->name('kunjungan.')->group(function () {
+        Route::get('/', [PengunjungKunjunganController::class, 'index'])->name('index');
+        Route::get('/buat', [PengunjungKunjunganController::class, 'create'])->name('create');
+        Route::post('/', [PengunjungKunjunganController::class, 'store'])->middleware('throttle:10,1')->name('store');
+        Route::get('/{id}', [PengunjungKunjunganController::class, 'show'])->name('show');
+    });
+
+    Route::get('/profil', [PengunjungProfilController::class, 'edit'])->name('profil');
+    Route::put('/profil/password', [PengunjungProfilController::class, 'updatePassword'])->name('profil.password');
 });

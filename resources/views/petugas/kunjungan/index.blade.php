@@ -44,7 +44,7 @@
                 <div class="card-body">
                     {{-- Tab status --}}
                     <ul class="nav nav-pills mb-3">
-                        @foreach(['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'selesai' => 'Selesai', 'semua' => 'Semua'] as $key => $label)
+                        @foreach(['semua' => 'Semua','menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'selesai' => 'Selesai'] as $key => $label)
                             <li class="nav-item">
                                 <a class="nav-link {{ $status === $key ? 'active' : '' }}"
                                    href="{{ route('petugas.kunjungan.index', ['status' => $key]) }}">

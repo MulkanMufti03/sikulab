@@ -87,6 +87,11 @@
               </a>
             </li>
             <li>
+              <a class="nav-link" href="{{ route('petugas.pengunjung.index') }}">
+                 <i class="fas fa-user-plus"></i> <span>Akun Pengunjung</span>
+              </a>
+            </li>
+            <li>
               <a class="nav-link" href="#">
                 <i class="fas fa-list"></i> <span>Riwayat Kunjungan</span>
               </a>

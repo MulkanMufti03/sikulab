@@ -13,7 +13,7 @@ class Kunjungan extends Model
     public const STATUS_PAKAI_KUOTA = ['menunggu', 'disetujui', 'selesai'];
 
     protected $fillable = [
-        'kode', 'jadwal_id', 'tanggal_kunjungan', 'napidana_id', 'nama', 'nik',
+        'kode', 'jadwal_id', 'pengunjung_id', 'tanggal_kunjungan', 'napidana_id', 'nama', 'nik',
         'no_hp', 'hubungan', 'alamat', 'foto_ktp', 'status',
         'alasan_penolakan', 'waktu_masuk', 'waktu_keluar',
     ];
@@ -33,6 +33,12 @@ class Kunjungan extends Model
     public function napidana(): BelongsTo
     {
         return $this->belongsTo(Napidana::class, 'napidana_id');
+    }
+
+    /** Akun pengunjung pembuat kunjungan (null untuk pendaftaran publik tanpa akun). */
+    public function pengunjung(): BelongsTo
+    {
+        return $this->belongsTo(Pengunjung::class, 'pengunjung_id');
     }
 
     public static function generateKode(): string

@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -49,6 +50,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Profil pengunjung (hanya ada jika role = pengunjung)
+     */
+    public function pengunjung(): HasOne
+    {
+        return $this->hasOne(Pengunjung::class);
+    }
+
+    /**
      * Check if user is admin
      *
      * @return bool
@@ -66,6 +75,16 @@ class User extends Authenticatable
     public function isPetugas(): bool
     {
         return $this->role === 'petugas';
+    }
+
+    /**
+     * Check if user is pengunjung
+     *
+     * @return bool
+     */
+    public function isPengunjung(): bool
+    {
+        return $this->role === 'pengunjung';
     }
 
     /**
@@ -100,5 +119,16 @@ class User extends Authenticatable
     public function scopePetugas($query)
     {
         return $query->where('role', 'petugas');
+    }
+
+    /**
+     * Scope to get only pengunjung accounts
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeAkunPengunjung($query)
+    {
+        return $query->where('role', 'pengunjung');
     }
 }
