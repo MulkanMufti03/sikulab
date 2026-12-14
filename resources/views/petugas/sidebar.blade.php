@@ -92,8 +92,8 @@
               </a>
             </li>
             <li>
-              <a class="nav-link" href="#">
-                <i class="fas fa-list"></i> <span>Riwayat Kunjungan</span>
+              <a class="nav-link" href="{{ route('rekap.index') }}">
+                <i class="fas fa-list"></i> <span>Rekap Kunjungan</span>
               </a>
             </li>
           </ul>

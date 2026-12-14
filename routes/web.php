@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UtamaController;
 use App\Http\Controllers\KtpController;
+use App\Http\Controllers\RekapKunjunganController;
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController;
@@ -146,4 +147,13 @@ Route::middleware(['auth', 'role:pengunjung'])->prefix('pengunjung')->name('peng
 
     Route::get('/profil', [PengunjungProfilController::class, 'edit'])->name('profil');
     Route::put('/profil/password', [PengunjungProfilController::class, 'updatePassword'])->name('profil.password');
+});
+
+// =======================
+// Rekap kunjungan (admin & petugas)
+// =======================
+Route::middleware(['auth', 'role:admin,petugas'])->prefix('rekap-kunjungan')->name('rekap.')->group(function () {
+    Route::get('/', [RekapKunjunganController::class, 'index'])->name('index');
+    Route::get('/excel', [RekapKunjunganController::class, 'excel'])->name('excel');
+    Route::get('/pdf', [RekapKunjunganController::class, 'pdf'])->name('pdf');
 });

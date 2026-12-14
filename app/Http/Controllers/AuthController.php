@@ -79,7 +79,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken(); // wajib setelah logout
 
-        return redirect()->route('auth.login');
+        return redirect()->route('halamanutama');
     }
 
     // ---------------------------------------------------------------
